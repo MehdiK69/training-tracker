@@ -23,30 +23,37 @@ function Register() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>Register</h1>
-      {error && <p className="error">{error}</p>}
-      <input
-        placeholder="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-        required
-      />
-      <input
-        type="password"
-        placeholder="Password (8 characters min)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
-      <button type="submit">Create account</button>
-      <p>
-        Already registered? <Link to="/login">Log in</Link>
-      </p>
-      <p>
-        No account? <Link to="/register">Register</Link>
-      </p>
-    </form>
+    <div className="auth-shell">
+      <div className="auth-panel">
+        <div className="auth-brand">TRAINING<span>TRACKER</span></div>
+        <form onSubmit={handleSubmit}>
+          <h1>Register</h1>
+          {error && <p className="error">{error}</p>}
+          <label className="field">
+            Username
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field">
+            Password
+            <input
+              type="password"
+              placeholder="8 characters min"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          <button type="submit" className="btn-primary btn-block">Create account</button>
+        </form>
+        <p className="auth-switch">
+          Already registered? <Link to="/login">Log in</Link>
+        </p>
+      </div>
+    </div>
   )
 }
 
