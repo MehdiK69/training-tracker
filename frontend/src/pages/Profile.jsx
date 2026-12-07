@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Sidebar from '../components/Sidebar'
 import api from '../api'
+import { SIDEBAR_REFRESH } from '../events'
 
 function Profile() {
   const [form, setForm] = useState({
@@ -45,6 +46,7 @@ function Profile() {
       })
       setMessage('Profile saved')
       setError('')
+      window.dispatchEvent(new Event(SIDEBAR_REFRESH))
     } catch {
       setError('Could not save the profile')
       setMessage('')

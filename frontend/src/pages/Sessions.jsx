@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import DurationChart from '../components/DurationChart.jsx'
 import AddExerciseForm from '../components/AddExerciseForm'
 import Sidebar from '../components/Sidebar'
 import api from '../api'
 import { formatDate, formatMonth } from '../utils'
+import { SIDEBAR_REFRESH } from '../events'
 
 function Sessions() {
   const [sessions, setSessions] = useState([])
@@ -14,12 +14,13 @@ function Sessions() {
   const [error, setError] = useState('')
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [toggledMonths, setToggledMonths] = useState(new Set())
-  const totalDuration = sessions.reduce((sum, s) => sum + (s.duration || 0), 0)
-  const totalExercises = sessions.reduce((sum, s) => sum + s.exercises.length, 0)
-  const completedCount = sessions.filter((s) => s.completed).length
+  const [editingExerciseId, setEditingExerciseId] = useState(null)
 
   const loadSessions = () => {
-    api.get('sessions/').then((response) => setSessions(response.data))
+    api.get('sessions/').then((response) => {
+      setSessions(response.data)
+      window.dispatchEvent(new Event(SIDEBAR_REFRESH))
+    })
   }
 
   useEffect(() => {
@@ -79,7 +80,6 @@ function Sessions() {
   }
 
   const visibleSessions = onlyFavorites ? sessions.filter((s) => s.favorite) : sessions
-  const chartSessions = [...sessions].sort((a, b) => a.date.localeCompare(b.date))
 
   const sessionGroups = visibleSessions.reduce((groups, session) => {
     const key = session.date.slice(0, 7)
@@ -98,33 +98,6 @@ function Sessions() {
 
       <main className="main">
         <div className="container">
-          <section className="stat-grid">
-            <div className="stat-tile">
-              <span className="stat-value">{sessions.length}</span>
-              <span className="stat-label">Sessions</span>
-            </div>
-            <div className="stat-tile">
-              <span className="stat-value">{totalDuration}</span>
-              <span className="stat-label">Minutes</span>
-            </div>
-            <div className="stat-tile">
-              <span className="stat-value">{totalExercises}</span>
-              <span className="stat-label">Exercises</span>
-            </div>
-            <div className="stat-tile">
-              <span className="stat-value">{completedCount}</span>
-              <span className="stat-label">Completed</span>
-            </div>
-          </section>
-
-          <div className="panel">
-            <p className="panel-title">Duration over time</p>
-            <DurationChart
-              dates={chartSessions.map((s) => s.date)}
-              durations={chartSessions.map((s) => s.duration || 0)}
-            />
-          </div>
-
           <div className="panel">
             <p className="panel-title">New session</p>
             <form onSubmit={handleSubmit}>
@@ -190,12 +163,24 @@ function Sessions() {
                             <ul className="exercises">
                               {session.exercises.map((exercise) => (
                                 <li key={exercise.id}>
-                                  <span className="exercise-name">{exercise.name}</span>
-                                  <span className="exercise-load">
-                                    {exercise.sets}x{exercise.reps}
-                                    {exercise.weight > 0 && ` @ ${exercise.weight} kg`}
-                                  </span>
-                                  <button className="btn-outline-danger" onClick={() => handleDeleteExercise(exercise.id)}>Remove</button>
+                                  {editingExerciseId === exercise.id ? (
+                                    <AddExerciseForm
+                                      sessionId={session.id}
+                                      exercise={exercise}
+                                      onAdded={() => { setEditingExerciseId(null); loadSessions() }}
+                                      onCancel={() => setEditingExerciseId(null)}
+                                    />
+                                  ) : (
+                                    <>
+                                      <span className="exercise-name">{exercise.name}</span>
+                                      <span className="exercise-load">
+                                        {exercise.sets}x{exercise.reps}
+                                        {exercise.weight > 0 && ` @ ${exercise.weight} kg`}
+                                      </span>
+                                      <button className="btn-outline" onClick={() => setEditingExerciseId(exercise.id)}>Edit</button>
+                                      <button className="btn-outline-danger" onClick={() => handleDeleteExercise(exercise.id)}>Remove</button>
+                                    </>
+                                  )}
                                 </li>
                               ))}
                             </ul>

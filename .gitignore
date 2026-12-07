@@ -10,9 +10,14 @@ frontend/node_modules/
 frontend/.env
 frontend/dist/
 frontend/build/
+.mcp.json
 
 # Général
 .DS_Store
 
 #Claude
 CLAUDE.md
+
+#Dossier et fichiers annexes
+soutenance
+26-27 Présentation SAE - S5 - Ss Entreprises.pdf

@@ -13,3 +13,13 @@ export function formatMonth(isoDate) {
     year: 'numeric',
   })
 }
+
+export function startOfWeek(input) {
+  const d = typeof input === 'string'
+    ? (([year, month, day]) => new Date(year, month - 1, day))(input.split('-').map(Number))
+    : new Date(input)
+  const dayOfWeek = (d.getDay() + 6) % 7
+  d.setDate(d.getDate() - dayOfWeek)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
